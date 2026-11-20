@@ -11,7 +11,10 @@ const WORKSHOP_KEYWORDS = [
 ];
 
 export const isCollegeWorkshop = (asmt) => {
-  const text = `${asmt.remark || ''} ${asmt.name || ''} ${asmt.topic || ''}`;
+  const remark = asmt?.remark || '';
+  const name = asmt?.assessmentName || asmt?.name || '';
+  const code = asmt?.assessmentCode || asmt?.assesmentCode || asmt?.code || '';
+  const text = `${remark} ${name} ${code}`;
   return WORKSHOP_KEYWORDS.some(rx => rx.test(text));
 };
 
@@ -21,12 +24,22 @@ export function MultiAssessmentExportModal({ isOpen, onClose, assessments = [] }
   const [selectedCodes, setSelectedCodes] = useState(new Set());
   const [isExporting, setIsExporting] = useState(false);
 
-  // Categorize assessments
+  // Normalize and enrich assessments with robust field access
   const enrichedAssessments = useMemo(() => {
-    return (assessments || []).map(a => ({
-      ...a,
-      isWorkshop: isCollegeWorkshop(a)
-    }));
+    return (assessments || []).map(a => {
+      const code = (a?.assessmentCode || a?.assesmentCode || a?.code || '').trim();
+      const name = (a?.assessmentName || a?.name || '').trim() || (a?.remark ? a.remark : 'Untitled Assessment');
+      const remark = (a?.remark || '').trim();
+      const isWorkshop = isCollegeWorkshop(a);
+
+      return {
+        ...a,
+        code,
+        name,
+        remark,
+        isWorkshop
+      };
+    });
   }, [assessments]);
 
   // Workshop-only count
@@ -41,16 +54,15 @@ export function MultiAssessmentExportModal({ isOpen, onClose, assessments = [] }
     return enrichedAssessments.filter(asmt => {
       // Tab filter
       if (filterType === 'workshops' && !asmt.isWorkshop) return false;
-      if (filterType === 'selected' && !selectedCodes.has(asmt.assesmentCode)) return false;
+      if (filterType === 'selected' && (!asmt.code || !selectedCodes.has(asmt.code))) return false;
 
       // Text search
       if (!q) return true;
-      const code = (asmt.assesmentCode || '').toLowerCase();
-      const name = (asmt.name || '').toLowerCase();
-      const remark = (asmt.remark || '').toLowerCase();
-      const topic = (asmt.topic || '').toLowerCase();
+      const code = asmt.code.toLowerCase();
+      const name = asmt.name.toLowerCase();
+      const remark = asmt.remark.toLowerCase();
 
-      return code.includes(q) || name.includes(q) || remark.includes(q) || topic.includes(q);
+      return code.includes(q) || name.includes(q) || remark.includes(q);
     });
   }, [enrichedAssessments, search, filterType, selectedCodes]);
 
@@ -58,6 +70,10 @@ export function MultiAssessmentExportModal({ isOpen, onClose, assessments = [] }
 
   // Toggle single item
   const toggleSelect = (code) => {
+    if (!code) {
+      toast.warning('This assessment does not have a valid Assessment Code');
+      return;
+    }
     setSelectedCodes(prev => {
       const next = new Set(prev);
       if (next.has(code)) {
@@ -72,8 +88,8 @@ export function MultiAssessmentExportModal({ isOpen, onClose, assessments = [] }
   // Select all College Workshops
   const selectAllWorkshops = () => {
     const workshopCodes = enrichedAssessments
-      .filter(a => a.isWorkshop && a.assesmentCode)
-      .map(a => a.assesmentCode);
+      .filter(a => a.isWorkshop && a.code)
+      .map(a => a.code);
     setSelectedCodes(new Set(workshopCodes));
     setFilterType('workshops');
     toast.success(`Selected all ${workshopCodes.length} College Workshops!`);
@@ -84,7 +100,7 @@ export function MultiAssessmentExportModal({ isOpen, onClose, assessments = [] }
     setSelectedCodes(prev => {
       const next = new Set(prev);
       filteredAssessments.forEach(a => {
-        if (a.assesmentCode) next.add(a.assesmentCode);
+        if (a.code) next.add(a.code);
       });
       return next;
     });
@@ -106,7 +122,7 @@ export function MultiAssessmentExportModal({ isOpen, onClose, assessments = [] }
     try {
       setIsExporting(true);
       const isAllWorkshops = selectedCodes.size === workshopCount &&
-        enrichedAssessments.filter(a => a.isWorkshop).every(a => selectedCodes.has(a.assesmentCode));
+        enrichedAssessments.filter(a => a.isWorkshop).every(a => selectedCodes.has(a.code));
 
       toast.info(`Generating Excel for ${selectedCodes.size} assessments... Please wait.`);
 
@@ -255,11 +271,11 @@ export function MultiAssessmentExportModal({ isOpen, onClose, assessments = [] }
             </div>
           ) : (
             filteredAssessments.map((asmt) => {
-              const isSelected = selectedCodes.has(asmt.assesmentCode);
+              const isSelected = !!asmt.code && selectedCodes.has(asmt.code);
               return (
                 <div
-                  key={asmt._id || asmt.assesmentCode}
-                  onClick={() => toggleSelect(asmt.assesmentCode)}
+                  key={asmt._id || asmt.code}
+                  onClick={() => toggleSelect(asmt.code)}
                   className={`flex items-center gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none ${
                     isSelected
                       ? 'bg-teal-50/80 border-teal-300 shadow-xs'
@@ -277,10 +293,10 @@ export function MultiAssessmentExportModal({ isOpen, onClose, assessments = [] }
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono font-bold text-xs bg-slate-800 text-white px-2 py-0.5 rounded-md">
-                        {asmt.assesmentCode}
+                        {asmt.code || 'NO-CODE'}
                       </span>
                       <h4 className="font-bold text-gray-900 text-sm truncate">
-                        {asmt.name || 'Untitled Assessment'}
+                        {asmt.name}
                       </h4>
                       {asmt.isWorkshop && (
                         <span className="text-[10px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200">
@@ -303,11 +319,6 @@ export function MultiAssessmentExportModal({ isOpen, onClose, assessments = [] }
                         <span className="flex items-center gap-1 text-teal-800 font-semibold truncate max-w-md">
                           <Building2 className="h-3.5 w-3.5 text-teal-600 shrink-0" />
                           {asmt.remark}
-                        </span>
-                      )}
-                      {asmt.topic && (
-                        <span className="text-gray-500">
-                          Topic: <strong className="text-gray-700">{asmt.topic}</strong>
                         </span>
                       )}
                       {asmt.createdAt && (
