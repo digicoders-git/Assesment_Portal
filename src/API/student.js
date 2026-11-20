@@ -224,3 +224,44 @@ export const downloadStudentsPDFApi = async (assesmentCode = null, options = {})
 
 
 
+
+// Download Multi-Assessment / All Workshops Excel
+export const downloadMultiAssessmentExcelApi = async ({ assessmentCodes = [], allWorkshops = false } = {}) => {
+  try {
+    const res = await api.post(
+      "/registration/admin/multi-assessment-excel",
+      { assessmentCodes, allWorkshops },
+      {
+        responseType: "blob",
+        validateStatus: () => true,
+      }
+    );
+
+    const contentType = res.headers["content-type"] || "";
+    if (contentType.includes("application/json")) {
+      const text = await res.data.text();
+      const data = JSON.parse(text);
+      throw new Error(data.message || "Failed to download excel");
+    }
+
+    const blob = new Blob([res.data], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    });
+
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = allWorkshops
+      ? `All_College_Workshops_Assessment_Wise_${Date.now()}.xlsx`
+      : `Multi_Assessment_Wise_Export_${Date.now()}.xlsx`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(downloadUrl);
+    return true;
+  } catch (error) {
+    console.error("Multi-Assessment Excel Error:", error);
+    throw error;
+  }
+};

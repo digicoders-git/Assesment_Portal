@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Edit, X, Download, Loader2, RotateCcw, Phone, MessageCircle } from 'lucide-react';
+import { Search, Edit, X, Download, Loader2, RotateCcw, Phone, MessageCircle, FileSpreadsheet } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { getAllStudentsApi, getStudentsByAssessmentApi, updateStudentApi, downloadStudentsByAssessmentApi, downloadStudentsPDFApi } from '../API/student';
 import { getAllAssessmentsApi } from '../API/assesment';
@@ -7,6 +7,7 @@ import { getMeApi } from '../API/admin';
 import { getStatusesApi } from '../API/status';
 import { addRemarkApi } from '../API/remark';
 import { OtpVerificationModal } from '../Comp/OtpVerificationModal';
+import { MultiAssessmentExportModal } from '../Comp/MultiAssessmentExportModal';
 import * as XLSX from 'xlsx';
 
 export function ManageStudents() {
@@ -34,6 +35,7 @@ export function ManageStudents() {
     const itemsPerPage = 10;
 
     const [assessments, setAssessments] = useState([]);
+    const [isMultiExportModalOpen, setIsMultiExportModalOpen] = useState(false);
 
     // Remarks & Status States
     const [isRemarkModalOpen, setIsRemarkModalOpen] = useState(false);
@@ -568,6 +570,14 @@ export function ManageStudents() {
                         {userRole === 'admin' && (
                             <>
                                 <button
+                                    onClick={() => setIsMultiExportModalOpen(true)}
+                                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 rounded-lg text-sm font-semibold transition-colors shadow-sm"
+                                    title="Select multiple assessments or all college workshops for assessment-wise Excel"
+                                >
+                                    <FileSpreadsheet className="h-4 w-4" />
+                                    Multiple Assessment Excel
+                                </button>
+                                <button
                                     onClick={() => requestDownloadWithOtp('frontendExcel')}
                                     className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm"
                                     title="Download current page data"
@@ -882,6 +892,12 @@ export function ManageStudents() {
                     setPendingDownload(null);
                 }}
                 onVerified={handleOtpVerified}
+            />
+
+            <MultiAssessmentExportModal
+                isOpen={isMultiExportModalOpen}
+                onClose={() => setIsMultiExportModalOpen(false)}
+                assessments={assessments}
             />
         </div >
     );
