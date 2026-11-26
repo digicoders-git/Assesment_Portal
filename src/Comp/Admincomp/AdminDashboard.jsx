@@ -13,7 +13,6 @@ import {
     GraduationCap,
     User,
     LogOut,
-    Database,
     UserPlus,
     Tag
 } from 'lucide-react';
@@ -98,7 +97,6 @@ export default function AdminDashboard() {
         { id: 'students', label: 'Manage Students', icon: Users, path: '/admin/students', roles: ['admin', 'user'] },
         { id: 'certificate', label: 'Manage Certificates', icon: Award, path: '/admin/certificate', roles: ['admin'] },
         { id: 'academic', label: 'Academic Setup', icon: GraduationCap, path: '/admin/academic', roles: ['admin'] },
-        { id: 'last-year-data', label: 'Last Year Data', icon: Database, path: '/admin/last-year-data', roles: ['admin'] },
         { id: 'security', label: 'Profile', icon: User, path: '/admin/security', roles: ['admin', 'user'] },
     ];
 

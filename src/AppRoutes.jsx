@@ -22,7 +22,6 @@ import { AssessmentHistory } from "./Admin/AssessmentHistoryEnhanced";
 import { ManageStudents } from "./Admin/ManageStudents";
 import { SecuritySettings } from "./Admin/SecuritySettings";
 import { ManageCertificate } from "./Admin/ManageCertificate";
-import LastYearData from "./Admin/LastYearData";
 import CreateAdmin from "./Admin/CreateAdmin";
 import ManageStatuses from "./Admin/ManageStatuses";
 
@@ -46,7 +45,6 @@ const AppRoutes = () => {
         <Route path="certificate" element={<ManageCertificate />} />
         <Route path="academic" element={<AcademicSetup />} />
         <Route path="security" element={<SecuritySettings />} />
-        <Route path="last-year-data" element={<LastYearData />} />
         <Route path="create-admin" element={<CreateAdmin />} />
         <Route path="statuses" element={<ManageStatuses />} />
         <Route path="topic-questions/:topicId" element={<TopicQuestions />} />
