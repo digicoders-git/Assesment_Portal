@@ -22,7 +22,8 @@ export const getAssessmentByStatusApi = async (
   page = 1,
   limit = 10,
   search = "",
-  date = ""
+  date = "",
+  assessmentType = ""
 ) => {
   const params = new URLSearchParams({
     page,
@@ -31,6 +32,7 @@ export const getAssessmentByStatusApi = async (
 
   if (search) params.append("search", search);
   if (date) params.append("date", date); // DD/MM/YYYY
+  if (assessmentType && assessmentType !== "All") params.append("assessmentType", assessmentType);
 
   const res = await api.get(
     `/admin/assesment/get/${status}?${params.toString()}`
@@ -38,7 +40,12 @@ export const getAssessmentByStatusApi = async (
 
   return res.data;
 };
-;
+
+// Duplicate Assessment
+export const duplicateAssessmentApi = async (id, payload) => {
+  const res = await api.post(`/admin/assesment/duplicate/${id}`, payload);
+  return res.data;
+};
 
 
 // Update Assessment

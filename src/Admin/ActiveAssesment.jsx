@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import { getAssessmentByStatusApi, toggleAssessmentStatusApi, createAssessmentApi, updateAssessmentApi, deleteAssessmentApi } from '../API/assesment';
 import { getAllCertificatesApi } from '../API/certificate';
 import { getAcademicYearsApi } from '../API/year';
+import QuickDuplicateModal from '../Comp/QuickDuplicateModal';
 
 
 
@@ -13,6 +14,10 @@ export function ActiveAssessment() {
     const navigate = useNavigate();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingAssessment, setEditingAssessment] = useState(null);
+    const [duplicateModalOpen, setDuplicateModalOpen] = useState(false);
+    const [duplicatingAssessment, setDuplicatingAssessment] = useState(null);
+    const [selectedType, setSelectedType] = useState('All');
+    const [typeCounts, setTypeCounts] = useState({ all: 0, collegeWorkshop: 0, trainingClass: 0 });
     const [assessments, setAssessments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -88,7 +93,7 @@ export function ActiveAssessment() {
 
     useEffect(() => {
         fetchAssessments();
-    }, [currentPage, searchQuery, dateQuery]);
+    }, [currentPage, searchQuery, dateQuery, selectedType]);
 
     const formatDisplayDate = (dateStr) => {
         if (!dateStr) return 'N/A';
@@ -139,10 +144,13 @@ export function ActiveAssessment() {
     const fetchAssessments = async () => {
         setLoading(true);
         try {
-            const response = await getAssessmentByStatusApi(true, currentPage, itemsPerPage, searchQuery, dateQuery);
+            const response = await getAssessmentByStatusApi(true, currentPage, itemsPerPage, searchQuery, dateQuery, selectedType);
             setAssessments(response.assessments || []);
             setTotalPages(response.totalPages || 0);
             setTotalCount(response.totalCount || 0);
+            if (response.typeCounts) {
+                setTypeCounts(response.typeCounts);
+            }
         } catch (error) {
             toast.error(error.response?.data?.message || 'Failed to fetch assessments');
             setAssessments([]);
@@ -242,6 +250,7 @@ export function ActiveAssessment() {
     const [formData, setFormData] = useState({
         name: '',
         code: '',
+        assessmentType: 'College Workshop',
         totalQuestions: '',
         duration: '15',
         startTime: '',
@@ -270,6 +279,7 @@ export function ActiveAssessment() {
         setFormData({
             name: assessment.assessmentName,
             code: assessment.assessmentCode,
+            assessmentType: assessment.assessmentType || 'College Workshop',
             totalQuestions: assessment.totalQuestions.toString(),
             duration: assessment.timeDuration.toString(),
             startTime: parseBackendDate(assessment.startDateTime),
@@ -326,6 +336,7 @@ export function ActiveAssessment() {
         setFormData({
             name: '',
             code: generateAssessmentCode(),
+            assessmentType: 'College Workshop',
             totalQuestions: '',
             duration: '15',
             startTime: autoTimes.startTime,
@@ -390,6 +401,7 @@ export function ActiveAssessment() {
         const payload = {
             assessmentName: formData.name,
             assessmentCode: formData.code,
+            assessmentType: formData.assessmentType || 'College Workshop',
             totalQuestions: formData.certificateOnly === 'Yes' ? 0 : parseInt(formData.totalQuestions),
             timeDuration: formData.certificateOnly === 'Yes' ? 0 : parseInt(formData.duration),
             startDateTime: new Date(formData.startTime).toISOString(),
@@ -532,6 +544,66 @@ export function ActiveAssessment() {
                 </div>
             </div>
 
+            {/* Type Tabs Filter */}
+            <div className="flex items-center gap-2 mb-4 border-b border-gray-200">
+                <button
+                    onClick={() => {
+                        setSelectedType('All');
+                        setCurrentPage(1);
+                    }}
+                    className={`pb-2.5 px-4 font-semibold text-sm transition-all border-b-2 flex items-center gap-2 ${
+                        selectedType === 'All'
+                            ? 'border-[#319795] text-[#319795]'
+                            : 'border-transparent text-gray-500 hover:text-gray-700'
+                    }`}
+                >
+                    <span>All Assessments</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                        selectedType === 'All' ? 'bg-[#E6FFFA] text-[#319795]' : 'bg-gray-100 text-gray-600'
+                    }`}>
+                        {typeCounts.all}
+                    </span>
+                </button>
+
+                <button
+                    onClick={() => {
+                        setSelectedType('College Workshop');
+                        setCurrentPage(1);
+                    }}
+                    className={`pb-2.5 px-4 font-semibold text-sm transition-all border-b-2 flex items-center gap-2 ${
+                        selectedType === 'College Workshop'
+                            ? 'border-[#319795] text-[#319795]'
+                            : 'border-transparent text-gray-500 hover:text-gray-700'
+                    }`}
+                >
+                    <span>🏫 College Workshop</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                        selectedType === 'College Workshop' ? 'bg-[#E6FFFA] text-[#319795]' : 'bg-gray-100 text-gray-600'
+                    }`}>
+                        {typeCounts.collegeWorkshop}
+                    </span>
+                </button>
+
+                <button
+                    onClick={() => {
+                        setSelectedType('Training Class');
+                        setCurrentPage(1);
+                    }}
+                    className={`pb-2.5 px-4 font-semibold text-sm transition-all border-b-2 flex items-center gap-2 ${
+                        selectedType === 'Training Class'
+                            ? 'border-[#319795] text-[#319795]'
+                            : 'border-transparent text-gray-500 hover:text-gray-700'
+                    }`}
+                >
+                    <span>🎓 Training Class</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                        selectedType === 'Training Class' ? 'bg-[#E6FFFA] text-[#319795]' : 'bg-gray-100 text-gray-600'
+                    }`}>
+                        {typeCounts.trainingClass}
+                    </span>
+                </button>
+            </div>
+
             {/* Table */}
             <div className="bg-white rounded-lg border border-[#E6FFFA] overflow-hidden min-h-[400px]">
                 {loading ? (
@@ -606,11 +678,20 @@ export function ActiveAssessment() {
                                                         <Copy className="h-3 w-3" />
                                                     </button>
                                                 </div>
-                                                {!item.certificateOnly && (
-                                                    <div className="text-xs bg-[#F56565]/20 text-[#B8322F] inline-block px-1.5 rounded mt-1">
-                                                        {item.timeDuration} Min
-                                                    </div>
-                                                )}
+                                                <div className="flex flex-wrap gap-1 mt-1.5">
+                                                    <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded ${
+                                                        item.assessmentType === 'Training Class'
+                                                            ? 'bg-purple-100 text-purple-700 border border-purple-200'
+                                                            : 'bg-amber-100 text-amber-800 border border-amber-200'
+                                                    }`}>
+                                                        {item.assessmentType === 'Training Class' ? '🎓 Training Class' : '🏫 College Workshop'}
+                                                    </span>
+                                                    {!item.certificateOnly && (
+                                                        <span className="text-xs bg-[#F56565]/20 text-[#B8322F] inline-block px-1.5 rounded">
+                                                            {item.timeDuration} Min
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </td>
                                             <td className="px-4 py-3 align-top">
                                                 <div className="font-medium text-[#2D3748] mb-2">{item.assessmentCode}</div>
@@ -674,6 +755,16 @@ export function ActiveAssessment() {
                                                         Export
                                                     </button>
                                                     <div className="flex items-center gap-1">
+                                                        <button
+                                                            onClick={() => {
+                                                                setDuplicatingAssessment(item);
+                                                                setDuplicateModalOpen(true);
+                                                            }}
+                                                            className="p-1 border border-teal-500 text-teal-600 rounded hover:bg-teal-50"
+                                                            title="Quick Duplicate"
+                                                        >
+                                                            <Copy className="h-3 w-3" />
+                                                        </button>
                                                         <button
                                                             onClick={() => handleEdit(item)}
                                                             className="p-1 border border-blue-500 text-blue-500 rounded hover:bg-blue-50"
@@ -756,6 +847,41 @@ export function ActiveAssessment() {
                                         onChange={(e) => setFormData({ ...formData, code: e.target.value })}
                                         className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-[#319795]"
                                     />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold text-gray-600 mb-1">Assessment Type<span className="text-red-500">*</span></label>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <label className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer text-xs transition-all ${
+                                            formData.assessmentType === 'College Workshop'
+                                                ? 'border-[#319795] bg-[#E6FFFA] text-[#234E52] font-semibold'
+                                                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                                        }`}>
+                                            <input
+                                                type="radio"
+                                                name="modal_assessment_type"
+                                                value="College Workshop"
+                                                checked={formData.assessmentType === 'College Workshop'}
+                                                onChange={() => setFormData({ ...formData, assessmentType: 'College Workshop' })}
+                                                className="text-[#319795] focus:ring-[#319795]"
+                                            />
+                                            🏫 College Workshop
+                                        </label>
+                                        <label className={`flex items-center gap-2 p-2 rounded-lg border cursor-pointer text-xs transition-all ${
+                                            formData.assessmentType === 'Training Class'
+                                                ? 'border-[#319795] bg-[#E6FFFA] text-[#234E52] font-semibold'
+                                                : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                                        }`}>
+                                            <input
+                                                type="radio"
+                                                name="modal_assessment_type"
+                                                value="Training Class"
+                                                checked={formData.assessmentType === 'Training Class'}
+                                                onChange={() => setFormData({ ...formData, assessmentType: 'Training Class' })}
+                                                className="text-[#319795] focus:ring-[#319795]"
+                                            />
+                                            🎓 Training Class
+                                        </label>
+                                    </div>
                                 </div>
                                 <div>
                                     <label className="block text-xs font-semibold text-gray-600 mb-1">Only Certificate</label>
@@ -952,6 +1078,14 @@ export function ActiveAssessment() {
                     </div>
                 )
             }
+
+            {/* Quick Duplicate Modal */}
+            <QuickDuplicateModal
+                isOpen={duplicateModalOpen}
+                onClose={() => setDuplicateModalOpen(false)}
+                sourceAssessment={duplicatingAssessment}
+                onSuccess={fetchAssessments}
+            />
         </div >
     );
 }
