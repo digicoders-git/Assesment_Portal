@@ -7,6 +7,7 @@ import { getAssessmentByStatusApi, toggleAssessmentStatusApi, createAssessmentAp
 import { getAllCertificatesApi } from '../API/certificate';
 import { getAcademicYearsApi } from '../API/year';
 import QuickDuplicateModal from '../Comp/QuickDuplicateModal';
+import Pagination from '../Comp/Admincomp/Pagination';
 
 
 
@@ -28,7 +29,7 @@ export function ActiveAssessment() {
     const [searchInput, setSearchInput] = useState('');
     const [dateQuery, setDateQuery] = useState('');
     const [dateInput, setDateInput] = useState('');
-    const itemsPerPage = 10;
+    const [itemsPerPage, setItemsPerPage] = useState(10);
     const [certificateSearch, setCertificateSearch] = useState('');
     const [showCertificateDropdown, setShowCertificateDropdown] = useState(false);
     const certificateRef = useRef(null);
@@ -93,7 +94,7 @@ export function ActiveAssessment() {
 
     useEffect(() => {
         fetchAssessments();
-    }, [currentPage, searchQuery, dateQuery, selectedType]);
+    }, [currentPage, searchQuery, dateQuery, selectedType, itemsPerPage]);
 
     const formatDisplayDate = (dateStr) => {
         if (!dateStr) return 'N/A';
@@ -787,32 +788,14 @@ export function ActiveAssessment() {
                                 </tbody>
                             </table>
                         </div>
-                        <div className="px-4 py-3 border-t border-[#E6FFFA] text-xs text-[#2D3748] flex flex-col sm:flex-row justify-between items-center gap-4">
-                            <span>
-                                Showing {assessments.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0} to {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount} entries
-                            </span>
-                            <div className="flex items-center gap-1">
-                                <button
-                                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                                    disabled={currentPage === 1}
-                                    className={`px-3 py-1.5 rounded transition-colors ${currentPage === 1 ? 'text-gray-400 cursor-not-allowed' : 'hover:bg-gray-100 text-[#319795] font-medium'}`}
-                                >
-                                    Previous
-                                </button>
-
-                                <span className="px-3 py-1.5 bg-[#319795] text-white rounded font-medium">
-                                    {currentPage}
-                                </span>
-
-                                <button
-                                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                                    disabled={currentPage === totalPages || totalPages === 0}
-                                    className={`px-3 py-1.5 rounded transition-colors ${currentPage === totalPages || totalPages === 0 ? 'text-gray-400 cursor-not-allowed' : 'hover:bg-gray-100 text-[#319795] font-medium'}`}
-                                >
-                                    Next
-                                </button>
-                            </div>
-                        </div>
+                        <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            totalEntries={totalCount}
+                            itemsPerPage={itemsPerPage}
+                            onPageChange={(page) => setCurrentPage(page)}
+                            onItemsPerPageChange={(size) => setItemsPerPage(size)}
+                        />
                     </>
                 )}
             </div>

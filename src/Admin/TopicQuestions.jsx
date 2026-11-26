@@ -7,6 +7,7 @@ import { createQuestionsApi, getQuestionsByTopicApi, deleteQuestionApi, updateQu
 import { getAllTopicsApi } from '../API/topic';
 import { getCoursesApi } from '../API/course';
 import { getAcademicYearsApi } from '../API/year';
+import Pagination from '../Comp/Admincomp/Pagination';
 
 export default function TopicQuestions() {
     const { topicId } = useParams();
@@ -26,7 +27,7 @@ export default function TopicQuestions() {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 10;
+    const [itemsPerPage, setItemsPerPage] = useState(10);
 
     const [courses, setCourses] = useState([]);
     const [years, setYears] = useState([]);
@@ -584,35 +585,15 @@ export default function TopicQuestions() {
                     </div>
 
                     {/* Pagination */}
-                    <div className="mt-6 flex flex-col sm:flex-row justify-between items-center bg-white p-4 rounded-lg border border-gray-200 gap-4">
-                        <p className="text-sm text-gray-600">
-                            Showing <span className="font-medium">{paginatedQuestions.length > 0 ? (currentPage - 1) * itemsPerPage + 1 : 0}</span> to <span className="font-medium">{Math.min(currentPage * itemsPerPage, filteredQuestions.length)}</span> of <span className="font-medium">{filteredQuestions.length}</span> questions
-                        </p>
-                        <div className="flex gap-1.5">
-                            <button
-                                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                                disabled={currentPage === 1}
-                                className={`px-3 py-1.5 rounded-md border text-sm font-medium transition-all ${currentPage === 1 ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : 'bg-white text-gray-700 hover:bg-gray-50 active:scale-95'}`}
-                            >
-                                Previous
-                            </button>
-                            {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                                <button
-                                    key={page}
-                                    onClick={() => setCurrentPage(page)}
-                                    className={`w-9 h-9 flex items-center justify-center rounded-md text-sm font-bold transition-all ${currentPage === page ? 'bg-[#319795] text-white' : 'bg-white border text-gray-600 hover:bg-gray-50'}`}
-                                >
-                                    {page}
-                                </button>
-                            ))}
-                            <button
-                                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                                disabled={currentPage === totalPages || totalPages === 0}
-                                className={`px-3 py-1.5 rounded-md border text-sm font-medium transition-all ${currentPage === totalPages || totalPages === 0 ? 'bg-gray-50 text-gray-400 cursor-not-allowed' : 'bg-white text-gray-700 hover:bg-gray-50 active:scale-95'}`}
-                            >
-                                Next
-                            </button>
-                        </div>
+                    <div className="mt-6 rounded-lg border border-gray-200 overflow-hidden">
+                        <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            totalEntries={filteredQuestions.length}
+                            itemsPerPage={itemsPerPage}
+                            onPageChange={(page) => setCurrentPage(page)}
+                            onItemsPerPageChange={(size) => setItemsPerPage(size)}
+                        />
                     </div>
                 </>
             )

@@ -4,6 +4,7 @@ import Swal from 'sweetalert2';
 import { Plus, Edit, Trash2, X, Loader2, Filter, CheckCircle2, XCircle, ChevronDown } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { createTopicApi, getAllTopicsApi, updateTopicApi, deleteTopicApi, toggleTopicStatusApi } from '../API/topic';
+import Pagination from '../Comp/Admincomp/Pagination';
 
 export function ManageTopics() {
     const navigate = useNavigate();
@@ -20,7 +21,7 @@ export function ManageTopics() {
     const [editingTopic, setEditingTopic] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [statusFilter, setStatusFilter] = useState(location.state?.status || 'Active');
-    const itemsPerPage = 10;
+    const [itemsPerPage, setItemsPerPage] = useState(10);
 
     useEffect(() => {
         fetchTopics();
@@ -296,32 +297,14 @@ export function ManageTopics() {
                         </div>
 
                         {/* Pagination */}
-                        <div className="px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-600">
-                            <div>
-                                Showing {filteredTopics.length === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filteredTopics.length)} of {filteredTopics.length} entries
-                            </div>
-                            <div className="flex items-center gap-1">
-                                <button
-                                    onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
-                                    disabled={currentPage === 1}
-                                    className={`px-3 py-1.5 rounded transition-colors ${currentPage === 1 ? 'text-gray-400 cursor-not-allowed' : 'hover:bg-gray-100 text-[#319795] font-medium cursor-pointer'}`}
-                                >
-                                    Previous
-                                </button>
-
-                                <span className="px-3 py-1.5 bg-[#319795] text-white rounded font-medium">
-                                    {currentPage}
-                                </span>
-
-                                <button
-                                    onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))}
-                                    disabled={currentPage === totalPages || totalPages === 0}
-                                    className={`px-3 py-1.5 rounded transition-colors ${currentPage === totalPages || totalPages === 0 ? 'text-gray-400 cursor-not-allowed' : 'hover:bg-gray-100 text-[#319795] font-medium cursor-pointer'}`}
-                                >
-                                    Next
-                                </button>
-                            </div>
-                        </div>
+                        <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            totalEntries={filteredTopics.length}
+                            itemsPerPage={itemsPerPage}
+                            onPageChange={(page) => setCurrentPage(page)}
+                            onItemsPerPageChange={(size) => setItemsPerPage(size)}
+                        />
                     </>
                 )}
             </div>

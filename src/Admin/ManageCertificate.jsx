@@ -5,6 +5,7 @@ import { Plus, Search, Edit, Trash2, X, Eye, ArrowLeft, Save, Image as ImageIcon
 import { toast } from 'react-toastify';
 import { useUser } from '../context/UserContext';
 import { getAllCertificatesApi, toggleCertificateStatusApi, deleteCertificateApi, getSingleCertificateApi, createCertificateApi, updateCertificateApi, duplicateCertificateApi } from '../API/certificate';
+import Pagination from '../Comp/Admincomp/Pagination';
 
 export function ManageCertificate() {
     const navigate = useNavigate();
@@ -31,7 +32,7 @@ export function ManageCertificate() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 10;
+    const [itemsPerPage, setItemsPerPage] = useState(10);
     const [searchQuery, setSearchQuery] = useState('');
 
     // Modal state for viewing assigned assessments
@@ -905,33 +906,16 @@ export function ManageCertificate() {
                         cert.certificateName.toLowerCase().includes(searchQuery.toLowerCase())
                     );
                     const totalPages = Math.ceil(filtered.length / itemsPerPage);
-                    if (totalPages <= 1) return null;
 
                     return (
-                        <div className="px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-gray-50/50">
-                            <p className="text-xs text-gray-500">
-                                Showing {(currentPage - 1) * itemsPerPage + 1} to {Math.min(currentPage * itemsPerPage, filtered.length)} of {filtered.length} templates
-                            </p>
-                            <div className="flex gap-2">
-                                <button
-                                    onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                                    disabled={currentPage === 1}
-                                    className="px-3 py-1.5 rounded transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 text-teal-600"
-                                >
-                                    Previous
-                                </button>
-                                <span className="px-3 py-1.5 bg-teal-500 text-white rounded font-medium text-sm">
-                                    {currentPage}
-                                </span>
-                                <button
-                                    onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                                    disabled={currentPage === totalPages}
-                                    className="px-3 py-1.5 rounded transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 text-teal-600"
-                                >
-                                    Next
-                                </button>
-                            </div>
-                        </div>
+                        <Pagination
+                            currentPage={currentPage}
+                            totalPages={totalPages}
+                            totalEntries={filtered.length}
+                            itemsPerPage={itemsPerPage}
+                            onPageChange={(page) => setCurrentPage(page)}
+                            onItemsPerPageChange={(size) => setItemsPerPage(size)}
+                        />
                     );
                 })()}
             </div>
