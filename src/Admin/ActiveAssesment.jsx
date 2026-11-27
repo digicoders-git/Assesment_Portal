@@ -680,13 +680,15 @@ export function ActiveAssessment() {
                                                     </button>
                                                 </div>
                                                 <div className="flex flex-wrap gap-1 mt-1.5">
-                                                    <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded ${
-                                                        item.assessmentType === 'Training Class'
-                                                            ? 'bg-purple-100 text-purple-700 border border-purple-200'
-                                                            : 'bg-amber-100 text-amber-800 border border-amber-200'
-                                                    }`}>
-                                                        {item.assessmentType === 'Training Class' ? '🎓 Training Class' : '🏫 College Workshop'}
-                                                    </span>
+                                                    {item.assessmentType && (
+                                                        <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded ${
+                                                            item.assessmentType === 'Training Class'
+                                                                ? 'bg-purple-100 text-purple-700 border border-purple-200'
+                                                                : 'bg-amber-100 text-amber-800 border border-amber-200'
+                                                        }`}>
+                                                            {item.assessmentType === 'Training Class' ? '🎓 Training Class' : '🏫 College Workshop'}
+                                                        </span>
+                                                    )}
                                                     {!item.certificateOnly && (
                                                         <span className="text-xs bg-[#F56565]/20 text-[#B8322F] inline-block px-1.5 rounded">
                                                             {item.timeDuration} Min
@@ -736,8 +738,10 @@ export function ActiveAssessment() {
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3 align-top text-[#2D3748]">
-                                                <div className="w-20 whitespace-normal break-words text-xs leading-tight">{item.generateCertificate ? 'Yes' : 'No'}</div>
-                                                <div className="w-20 whitespace-normal break-words text-xs text-gray-400 leading-tight">{item.certificateName?.certificateName || 'N/A'}</div>
+                                                <div className="text-xs font-semibold leading-tight">{item.generateCertificate ? 'Yes' : 'No'}</div>
+                                                <div className="min-w-[140px] max-w-[220px] whitespace-normal break-words text-xs text-gray-500 leading-snug mt-0.5" title={item.certificateName?.certificateName}>
+                                                    {item.certificateName?.certificateName || 'N/A'}
+                                                </div>
                                             </td>
                                             <td className="px-4 py-3 align-top">
                                                 <div className="flex flex-col gap-1.5">

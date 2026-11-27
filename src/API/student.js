@@ -56,13 +56,15 @@ export const getAllStudentsApi = async ({
   college = "",
   course = "",
   year = "",
-  search = ""
+  search = "",
+  status = ""
 }) => {
   const params = { page, limit };
   if (college && college.trim()) params.college = college.trim();
   if (course && course.trim()) params.course = course.trim();
   if (year && year.trim()) params.year = year.trim();
   if (search && search.trim()) params.search = search.trim();
+  if (status && status.trim() && status !== "all") params.status = status.trim();
 
   const res = await api.get("/registration/admin/getAll", { params });
   return res.data;
@@ -83,7 +85,8 @@ export const getStudentsByAssessmentApi = async ({
   search = "",
   college = "",
   year = "",
-  course = ""
+  course = "",
+  status = ""
 }) => {
   const params = {
     page,
@@ -94,6 +97,7 @@ export const getStudentsByAssessmentApi = async ({
   if (college && college.trim()) params.college = college.trim();
   if (year && year.trim()) params.year = year.trim();
   if (course && course.trim()) params.course = course.trim();
+  if (status && status.trim() && status !== "all") params.status = status.trim();
 
   const res = await api.get(
     `/registration/admin/getByAssesment/${assesmentCode?.trim()}`,

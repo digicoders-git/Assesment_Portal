@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Plus, Edit, Trash2, Loader2, Eye, EyeOff, X, RotateCcw, UserPlus, User } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Loader2, Eye, EyeOff, X, RotateCcw, UserPlus, User, UserCheck } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import { createAdminApi, getAdminApi, updateAdminApi, deleteAdminApi, toggleAdminStatusApi, changeUserPasswordApi } from '../API/admin';
+import AssignModal from '../Comp/AssignModal';
 
 const emptyForm = { userName: '', email: '', password: '' };
 
@@ -19,18 +20,44 @@ export default function CreateAdmin() {
     const [newPassword, setNewPassword] = useState('');
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [changingPassword, setChangingPassword] = useState(false);
+    const [assignUser, setAssignUser] = useState(null);
 
     const [searchName, setSearchName] = useState('');
     const [searchMobile, setSearchMobile] = useState('');
     const [searchEmail, setSearchEmail] = useState('');
 
-    useEffect(() => { fetchUsers(); }, []);
+    // Pagination states
+    const [currentPage, setCurrentPage] = useState(1);
+    const [limit, setLimit] = useState(10);
+    const [pagination, setPagination] = useState({
+        total: 0,
+        totalPages: 1,
+        limit: 10
+    });
 
-    const fetchUsers = async (search = '') => {
+    useEffect(() => { fetchUsers(); }, [currentPage, limit]);
+
+    const fetchUsers = async (searchParam = null, pageParam = currentPage, limitParam = limit) => {
         setLoading(true);
         try {
-            const res = await getAdminApi(search);
-            if (res.success) setUsers(res.admin || []);
+            const q = searchParam !== null ? searchParam : (searchName || searchMobile || searchEmail);
+            const res = await getAdminApi(q, pageParam, limitParam);
+            if (res.success) {
+                setUsers(res.admin || []);
+                if (res.pagination) {
+                    setPagination({
+                        total: res.pagination.total,
+                        totalPages: res.pagination.totalPages,
+                        limit: res.pagination.limit
+                    });
+                } else {
+                    setPagination({
+                        total: res.admin?.length || 0,
+                        totalPages: 1,
+                        limit: limitParam
+                    });
+                }
+            }
         } catch (err) {
             toast.error('Failed to load users');
         } finally {
@@ -40,12 +67,20 @@ export default function CreateAdmin() {
 
     const handleSearch = () => {
         const q = searchName || searchMobile || searchEmail;
-        fetchUsers(q);
+        setCurrentPage(1);
+        fetchUsers(q, 1);
     };
 
     const handleReset = () => {
         setSearchName(''); setSearchMobile(''); setSearchEmail('');
-        fetchUsers();
+        setCurrentPage(1);
+        fetchUsers('', 1);
+    };
+
+    const handlePageChange = (newPage) => {
+        if (newPage >= 1 && newPage <= pagination.totalPages) {
+            setCurrentPage(newPage);
+        }
     };
 
     const openCreateModal = () => {
@@ -257,7 +292,7 @@ export default function CreateAdmin() {
                             <tbody className="divide-y divide-[#E6FFFA]">
                                 {users.map((user, index) => (
                                     <tr key={user._id} className="hover:bg-gray-50 transition-colors">
-                                        <td className="px-6 py-4 text-[#4A5568]">{index + 1}</td>
+                                        <td className="px-6 py-4 text-[#4A5568]">{((currentPage - 1) * pagination.limit) + index + 1}</td>
                                         <td className="px-6 py-4 font-bold text-[#2D3748]">{user.userName}</td>
                                         <td className="px-6 py-4 text-[#4A5568]">
                                             <span className="bg-blue-50 text-blue-600 py-1 px-2 rounded text-xs border border-blue-100 font-medium font-mono">
@@ -266,22 +301,20 @@ export default function CreateAdmin() {
                                         </td>
                                         <td className="px-6 py-4 text-[#4A5568]">{user.email || '—'}</td>
                                         <td className="px-6 py-4">
-                                            <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                                                user.role === 'admin'
-                                                    ? 'bg-orange-50 text-orange-600 border-orange-200'
-                                                    : 'bg-blue-50 text-blue-600 border-blue-100'
-                                            }`}>
+                                            <span className={`px-3 py-1 rounded-full text-xs font-bold border ${user.role === 'admin'
+                                                ? 'bg-orange-50 text-orange-600 border-orange-200'
+                                                : 'bg-blue-50 text-blue-600 border-blue-100'
+                                                }`}>
                                                 {user.role === 'admin' ? 'Admin' : 'User'}
                                             </span>
                                         </td>
                                         <td className="px-6 py-4">
                                             <button
                                                 onClick={() => handleToggleStatus(user)}
-                                                className={`px-3 py-1 rounded-full text-xs font-bold border transition-all ${
-                                                    user.isActive !== false
-                                                        ? 'bg-green-50 text-green-600 border-green-200 hover:bg-green-100'
-                                                        : 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100'
-                                                }`}
+                                                className={`px-3 py-1 rounded-full text-xs font-bold border transition-all ${user.isActive !== false
+                                                    ? 'bg-green-50 text-green-600 border-green-200 hover:bg-green-100'
+                                                    : 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100'
+                                                    }`}
                                             >
                                                 {user.isActive !== false ? 'Active' : 'Inactive'}
                                             </button>
@@ -291,6 +324,15 @@ export default function CreateAdmin() {
                                         </td>
                                         <td className="px-6 py-4">
                                             <div className="flex justify-center gap-2">
+                                                {user.role !== 'admin' && (
+                                                    <button
+                                                        onClick={() => setAssignUser(user)}
+                                                        className="text-teal-600 border border-teal-300 p-1.5 rounded-lg hover:bg-teal-50 transition-all active:scale-90"
+                                                        title="Assign Colleges & Assessments"
+                                                    >
+                                                        <UserCheck className="h-4 w-4" />
+                                                    </button>
+                                                )}
                                                 <button
                                                     onClick={() => { setViewUser(user); setNewPassword(''); setShowViewPassword(false); setShowNewPassword(false); }}
                                                     className="text-purple-500 border border-purple-300 p-1.5 rounded-lg hover:bg-purple-50 transition-all active:scale-90"
@@ -308,11 +350,10 @@ export default function CreateAdmin() {
                                                 <button
                                                     onClick={() => handleDelete(user)}
                                                     disabled={user.role === 'admin'}
-                                                    className={`border p-1.5 rounded-lg transition-all active:scale-90 ${
-                                                        user.role === 'admin'
-                                                            ? 'text-gray-300 border-gray-200 cursor-not-allowed'
-                                                            : 'text-red-500 border-red-300 hover:bg-red-50'
-                                                    }`}
+                                                    className={`border p-1.5 rounded-lg transition-all active:scale-90 ${user.role === 'admin'
+                                                        ? 'text-gray-300 border-gray-200 cursor-not-allowed'
+                                                        : 'text-red-500 border-red-300 hover:bg-red-50'
+                                                        }`}
                                                     title={user.role === 'admin' ? 'Admin cannot be deleted' : 'Delete'}
                                                 >
                                                     <Trash2 className="h-4 w-4" />
@@ -323,11 +364,45 @@ export default function CreateAdmin() {
                                 ))}
                                 {users.length === 0 && (
                                     <tr>
-                                        <td colSpan="7" className="px-6 py-12 text-center text-gray-500 italic">No users found.</td>
+                                        <td colSpan="8" className="px-6 py-12 text-center text-gray-500 italic">No users found.</td>
                                     </tr>
                                 )}
                             </tbody>
                         </table>
+                    </div>
+                )}
+
+                {/* Pagination Controls */}
+                {!loading && (
+                    <div className="px-6 py-4 border-t border-[#E6FFFA] flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-gray-600 bg-white">
+                        <div className="font-medium">
+                            {pagination.total > 0 ? (
+                                <>Showing {((currentPage - 1) * pagination.limit) + 1} to {Math.min(currentPage * pagination.limit, pagination.total)} of {pagination.total} entries</>
+                            ) : (
+                                <>No entries found</>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => handlePageChange(currentPage - 1)}
+                                disabled={currentPage === 1}
+                                className="px-4 py-1.5 rounded-lg border bg-white shadow-sm font-bold hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                            >
+                                Prev
+                            </button>
+
+                            <span className="px-3 py-1.5 bg-[#319795] text-white rounded font-medium">
+                                {currentPage} of {pagination.totalPages || 1}
+                            </span>
+
+                            <button
+                                onClick={() => handlePageChange(currentPage + 1)}
+                                disabled={currentPage >= pagination.totalPages || pagination.totalPages === 0}
+                                className="px-4 py-1.5 rounded-lg border bg-white shadow-sm font-bold hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                            >
+                                Next
+                            </button>
+                        </div>
                     </div>
                 )}
             </div>
@@ -358,7 +433,7 @@ export default function CreateAdmin() {
                                     <p className="font-bold text-[#2D3748] text-base">{viewUser.userName}</p>
                                     <p className="text-xs text-gray-400">{viewUser.email || '—'}</p>
                                     <div className="flex gap-2 mt-1">
-                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${ viewUser.isActive !== false ? 'bg-green-50 text-green-600 border-green-200' : 'bg-red-50 text-red-500 border-red-200'}`}>
+                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${viewUser.isActive !== false ? 'bg-green-50 text-green-600 border-green-200' : 'bg-red-50 text-red-500 border-red-200'}`}>
                                             {viewUser.isActive !== false ? 'Active' : 'Inactive'}
                                         </span>
                                         <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-blue-50 text-blue-600 border-blue-100">User</span>
@@ -501,6 +576,14 @@ export default function CreateAdmin() {
                     </div>
                 </div>
             )}
+
+            {/* Assign Colleges & Assessments Modal */}
+            <AssignModal
+                isOpen={!!assignUser}
+                user={assignUser}
+                onClose={() => setAssignUser(null)}
+                onAssigned={() => fetchUsers()}
+            />
         </div>
     );
 }

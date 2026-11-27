@@ -24,6 +24,7 @@ import { SecuritySettings } from "./Admin/SecuritySettings";
 import { ManageCertificate } from "./Admin/ManageCertificate";
 import CreateAdmin from "./Admin/CreateAdmin";
 import ManageStatuses from "./Admin/ManageStatuses";
+import AssignmentTracking from "./Admin/AssignmentTracking";
 
 const AppRoutes = () => {
   return (
@@ -46,6 +47,7 @@ const AppRoutes = () => {
         <Route path="academic" element={<AcademicSetup />} />
         <Route path="security" element={<SecuritySettings />} />
         <Route path="create-admin" element={<CreateAdmin />} />
+        <Route path="assignment-tracking" element={<AssignmentTracking />} />
         <Route path="statuses" element={<ManageStatuses />} />
         <Route path="topic-questions/:topicId" element={<TopicQuestions />} />
         <Route path="assessment/result/:id" element={<AssessmentResult />} />

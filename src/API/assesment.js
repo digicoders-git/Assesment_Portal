@@ -73,3 +73,9 @@ export const getAssessmentByIdApi = async (id) => {
   const assessment = all.find(a => a._id === id);
   return { assessment };
 };
+
+// Reset Assessment Categories
+export const resetAssessmentCategoriesApi = async () => {
+  const res = await api.post(`/admin/assesment/reset-categories`);
+  return res.data;
+};

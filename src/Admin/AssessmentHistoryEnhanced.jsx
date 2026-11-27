@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { Plus, Search, Edit, Trash2, X, Copy, Link, Loader2 } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { getAssessmentByStatusApi, toggleAssessmentStatusApi, createAssessmentApi, updateAssessmentApi, deleteAssessmentApi } from '../API/assesment';
+import { getAssessmentByStatusApi, toggleAssessmentStatusApi, createAssessmentApi, updateAssessmentApi, deleteAssessmentApi, resetAssessmentCategoriesApi } from '../API/assesment';
 import { getAllCertificatesApi } from '../API/certificate';
 import QuickDuplicateModal from '../Comp/QuickDuplicateModal';
 import Pagination from '../Comp/Admincomp/Pagination';
@@ -395,9 +395,8 @@ export function AssessmentHistory() {
         try {
             const response = await toggleAssessmentStatusApi(id);
             if (response.success || response.status) {
-                toast.success(response.message || "Assessment activated successfully");
-                // Immediately remove from History UI since it's now active
-                setAssessments(prev => prev.filter(item => item._id !== id));
+                toast.success(response.message || "Status updated successfully");
+                fetchAssessments();
                 window.dispatchEvent(new Event('dashboardUpdated'));
             } else {
                 toast.error(response.message || "Failed to update status");
@@ -447,13 +446,45 @@ export function AssessmentHistory() {
 
             {/* Controls */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                <button
-                    onClick={handleAdd}
-                    className="flex items-center gap-2 bg-[#319795] hover:bg-[#2c7a7b] text-white px-4 py-2 rounded-md font-medium transition-colors text-sm"
-                >
-                    <Plus className="h-4 w-4 text-white" />
-                    Add Assessment
-                </button>
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={handleAdd}
+                        className="flex items-center gap-2 bg-[#319795] hover:bg-[#2c7a7b] text-white px-4 py-2 rounded-md font-medium transition-colors text-sm"
+                    >
+                        <Plus className="h-4 w-4 text-white" />
+                        Add Assessment
+                    </button>
+
+                    <button
+                        onClick={() => {
+                            Swal.fire({
+                                title: 'Reset All Categories?',
+                                text: 'Kya aap saare purane assessments ki category reset karna chahte hain taaki aap unhe All Assessments se manually assign kar sakein?',
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonColor: '#319795',
+                                cancelButtonColor: '#d33',
+                                confirmButtonText: 'Yes, Reset Categories'
+                            }).then(async (result) => {
+                                if (result.isConfirmed) {
+                                    try {
+                                        const res = await resetAssessmentCategoriesApi();
+                                        if (res.success) {
+                                            toast.success(res.message);
+                                            fetchAssessments();
+                                        }
+                                    } catch (e) {
+                                        toast.error(e.response?.data?.message || e.message || 'Failed to reset');
+                                    }
+                                }
+                            });
+                        }}
+                        className="text-xs px-3 py-2 border border-gray-300 text-gray-600 hover:text-teal-700 hover:bg-teal-50 rounded-md font-medium transition-colors"
+                        title="Reset automatic categories so you can manually categorize old assessments"
+                    >
+                        🔄 Reset Categories
+                    </button>
+                </div>
 
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full sm:w-auto">
                     <div className="relative flex items-center gap-2 w-full sm:w-auto">
@@ -632,13 +663,15 @@ export function AssessmentHistory() {
                                                     </button>
                                                 </div>
                                                 <div className="flex flex-wrap gap-1 mt-1.5">
-                                                    <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded ${
-                                                        item.assessmentType === 'Training Class'
-                                                            ? 'bg-purple-100 text-purple-700 border border-purple-200'
-                                                            : 'bg-amber-100 text-amber-800 border border-amber-200'
-                                                    }`}>
-                                                        {item.assessmentType === 'Training Class' ? '🎓 Training Class' : '🏫 College Workshop'}
-                                                    </span>
+                                                    {item.assessmentType && (
+                                                        <span className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded ${
+                                                            item.assessmentType === 'Training Class'
+                                                                ? 'bg-purple-100 text-purple-700 border border-purple-200'
+                                                                : 'bg-amber-100 text-amber-800 border border-amber-200'
+                                                        }`}>
+                                                            {item.assessmentType === 'Training Class' ? '🎓 Training Class' : '🏫 College Workshop'}
+                                                        </span>
+                                                    )}
                                                     {!item.certificateOnly && (
                                                         <span className="text-xs bg-[#F56565]/20 text-[#B8322F] inline-block px-1.5 rounded">
                                                             {item.timeDuration} Min
@@ -687,8 +720,10 @@ export function AssessmentHistory() {
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3 align-top text-[#2D3748]">
-                                                <div className="w-20 whitespace-normal break-words text-xs leading-tight">{item.generateCertificate ? 'Yes' : 'No'}</div>
-                                                <div className="w-20 whitespace-normal break-words text-xs text-gray-400 leading-tight">{item.certificateName?.certificateName || 'N/A'}</div>
+                                                <div className="text-xs font-semibold leading-tight">{item.generateCertificate ? 'Yes' : 'No'}</div>
+                                                <div className="min-w-[140px] max-w-[220px] whitespace-normal break-words text-xs text-gray-500 leading-snug mt-0.5" title={item.certificateName?.certificateName}>
+                                                    {item.certificateName?.certificateName || 'N/A'}
+                                                </div>
                                             </td>
                                             <td className="px-4 py-3 align-top">
                                                 <div className="flex flex-col gap-1.5">
