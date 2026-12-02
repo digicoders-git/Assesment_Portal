@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { Plus, Search, Edit, Trash2, X, Copy, Link, Loader2 } from 'lucide-react';
 import { toast } from 'react-toastify';
-import { getAssessmentByStatusApi, toggleAssessmentStatusApi, createAssessmentApi, updateAssessmentApi, deleteAssessmentApi, resetAssessmentCategoriesApi } from '../API/assesment';
+import { getAssessmentByStatusApi, toggleAssessmentStatusApi, createAssessmentApi, updateAssessmentApi, deleteAssessmentApi } from '../API/assesment';
 import { getAllCertificatesApi } from '../API/certificate';
 import QuickDuplicateModal from '../Comp/QuickDuplicateModal';
 import Pagination from '../Comp/Admincomp/Pagination';
@@ -446,45 +446,13 @@ export function AssessmentHistory() {
 
             {/* Controls */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={handleAdd}
-                        className="flex items-center gap-2 bg-[#319795] hover:bg-[#2c7a7b] text-white px-4 py-2 rounded-md font-medium transition-colors text-sm"
-                    >
-                        <Plus className="h-4 w-4 text-white" />
-                        Add Assessment
-                    </button>
-
-                    <button
-                        onClick={() => {
-                            Swal.fire({
-                                title: 'Reset All Categories?',
-                                text: 'Kya aap saare purane assessments ki category reset karna chahte hain taaki aap unhe All Assessments se manually assign kar sakein?',
-                                icon: 'warning',
-                                showCancelButton: true,
-                                confirmButtonColor: '#319795',
-                                cancelButtonColor: '#d33',
-                                confirmButtonText: 'Yes, Reset Categories'
-                            }).then(async (result) => {
-                                if (result.isConfirmed) {
-                                    try {
-                                        const res = await resetAssessmentCategoriesApi();
-                                        if (res.success) {
-                                            toast.success(res.message);
-                                            fetchAssessments();
-                                        }
-                                    } catch (e) {
-                                        toast.error(e.response?.data?.message || e.message || 'Failed to reset');
-                                    }
-                                }
-                            });
-                        }}
-                        className="text-xs px-3 py-2 border border-gray-300 text-gray-600 hover:text-teal-700 hover:bg-teal-50 rounded-md font-medium transition-colors"
-                        title="Reset automatic categories so you can manually categorize old assessments"
-                    >
-                        🔄 Reset Categories
-                    </button>
-                </div>
+                <button
+                    onClick={handleAdd}
+                    className="flex items-center gap-2 bg-[#319795] hover:bg-[#2c7a7b] text-white px-4 py-2 rounded-md font-medium transition-colors text-sm"
+                >
+                    <Plus className="h-4 w-4 text-white" />
+                    Add Assessment
+                </button>
 
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full sm:w-auto">
                     <div className="relative flex items-center gap-2 w-full sm:w-auto">
