@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Plus, Edit, Trash2, Loader2, Eye, EyeOff, X, RotateCcw, UserPlus, User, UserCheck } from 'lucide-react';
+import { Search, Plus, Edit, Trash2, Loader2, Eye, EyeOff, X, RotateCcw, UserPlus, User, UserCheck, Building2, ExternalLink, BookOpen } from 'lucide-react';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import { createAdminApi, getAdminApi, updateAdminApi, deleteAdminApi, toggleAdminStatusApi, changeUserPasswordApi } from '../API/admin';
@@ -21,6 +21,8 @@ export default function CreateAdmin() {
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [changingPassword, setChangingPassword] = useState(false);
     const [assignUser, setAssignUser] = useState(null);
+    const [collegesModalUser, setCollegesModalUser] = useState(null);
+    const [collegeModalSearch, setCollegeModalSearch] = useState('');
 
     const [searchName, setSearchName] = useState('');
     const [searchMobile, setSearchMobile] = useState('');
@@ -284,6 +286,7 @@ export default function CreateAdmin() {
                                     <th className="px-6 py-4">User ID</th>
                                     <th className="px-6 py-4">Email</th>
                                     <th className="px-6 py-4">Role</th>
+                                    <th className="px-6 py-4">Assigned Colleges</th>
                                     <th className="px-6 py-4">Status</th>
                                     <th className="px-6 py-4">Created</th>
                                     <th className="px-6 py-4 text-center">Actions</th>
@@ -307,6 +310,33 @@ export default function CreateAdmin() {
                                                 }`}>
                                                 {user.role === 'admin' ? 'Admin' : 'User'}
                                             </span>
+                                        </td>
+                                        <td className="px-6 py-4">
+                                            {(user.assignedCollegesCount || 0) > 0 ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setCollegesModalUser(user);
+                                                        setCollegeModalSearch('');
+                                                    }}
+                                                    className="inline-flex items-center gap-1.5 bg-teal-50 hover:bg-teal-100 text-teal-700 hover:text-teal-800 border border-teal-200 hover:border-teal-300 py-1 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer group"
+                                                    title="Click to view assigned colleges list"
+                                                >
+                                                    <Building2 className="h-3.5 w-3.5 text-teal-600" />
+                                                    <span>{user.assignedCollegesCount} College{user.assignedCollegesCount > 1 ? 's' : ''}</span>
+                                                    <ExternalLink className="h-3 w-3 text-teal-500 opacity-70 group-hover:opacity-100 transition-opacity" />
+                                                </button>
+                                            ) : (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setAssignUser(user)}
+                                                    className="inline-flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200/70 text-gray-500 py-1 px-3 rounded-full text-xs font-medium border border-gray-200 transition-all cursor-pointer"
+                                                    title="Click to assign colleges"
+                                                >
+                                                    <Building2 className="h-3.5 w-3.5 text-gray-400" />
+                                                    <span>0 Colleges</span>
+                                                </button>
+                                            )}
                                         </td>
                                         <td className="px-6 py-4">
                                             <button
@@ -364,7 +394,7 @@ export default function CreateAdmin() {
                                 ))}
                                 {users.length === 0 && (
                                     <tr>
-                                        <td colSpan="8" className="px-6 py-12 text-center text-gray-500 italic">No users found.</td>
+                                        <td colSpan="9" className="px-6 py-12 text-center text-gray-500 italic">No users found.</td>
                                     </tr>
                                 )}
                             </tbody>
@@ -584,6 +614,151 @@ export default function CreateAdmin() {
                 onClose={() => setAssignUser(null)}
                 onAssigned={() => fetchUsers()}
             />
+
+            {/* Assigned Colleges List Modal */}
+            {collegesModalUser && (
+                <div
+                    className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+                    onClick={() => setCollegesModalUser(null)}
+                >
+                    <div
+                        className="bg-white rounded-2xl max-w-xl w-full max-h-[85vh] overflow-hidden shadow-2xl flex flex-col"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Header */}
+                        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-teal-50/80 to-white">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center">
+                                    <Building2 className="w-5 h-5" />
+                                </div>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h3 className="text-base sm:text-lg font-bold text-gray-800">
+                                            {collegesModalUser.userName}
+                                        </h3>
+                                        <span className="bg-teal-100 text-teal-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                                            {collegesModalUser.assignedCollegesCount || 0} College{(collegesModalUser.assignedCollegesCount || 0) === 1 ? '' : 's'}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-gray-500 mt-0.5">
+                                        Assigned colleges list
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setCollegesModalUser(null)}
+                                className="text-gray-400 hover:text-gray-600 hover:bg-gray-100 p-2 rounded-full transition-all"
+                            >
+                                <X className="h-5 w-5" />
+                            </button>
+                        </div>
+
+                        {/* Search */}
+                        <div className="p-3.5 bg-gray-50/70 border-b border-gray-100">
+                            <div className="relative">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                                <input
+                                    type="text"
+                                    placeholder="Search assigned colleges..."
+                                    value={collegeModalSearch}
+                                    onChange={(e) => setCollegeModalSearch(e.target.value)}
+                                    className="w-full pl-9 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500"
+                                />
+                            </div>
+                        </div>
+
+                        {/* List */}
+                        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                            {(() => {
+                                const list = (collegesModalUser.assignedColleges || []).filter((c) =>
+                                    (c.name || '').toLowerCase().includes(collegeModalSearch.toLowerCase())
+                                );
+
+                                if (list.length === 0) {
+                                    return (
+                                        <div className="text-center py-10 text-gray-400">
+                                            <Building2 className="h-10 w-10 mx-auto mb-2 opacity-30" />
+                                            <p className="text-sm font-semibold">
+                                                {collegeModalSearch ? 'No matching colleges found' : 'No colleges assigned'}
+                                            </p>
+                                        </div>
+                                    );
+                                }
+
+                                return (
+                                    <div className="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
+                                        {list.map((col, idx) => (
+                                            <div
+                                                key={col._id || idx}
+                                                className="p-3.5 hover:bg-teal-50/30 transition-colors flex items-center justify-between gap-3 bg-white"
+                                            >
+                                                <div className="flex items-start gap-3 min-w-0">
+                                                    <span className="text-xs font-semibold text-gray-400 mt-0.5 w-5 text-right flex-shrink-0">
+                                                        {idx + 1}.
+                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <p className="font-semibold text-gray-800 text-sm break-words">
+                                                            {col.name}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                {col.assignedAt && (
+                                                    <span className="text-[11px] text-gray-400 flex-shrink-0">
+                                                        {new Date(col.assignedAt).toLocaleDateString()}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                );
+                            })()}
+
+                            {/* Also show assigned assessments if any */}
+                            {(collegesModalUser.assignedAssessmentsCount || 0) > 0 && (
+                                <div className="pt-2">
+                                    <div className="flex items-center gap-1.5 text-xs font-bold text-gray-500 uppercase mb-2">
+                                        <BookOpen className="h-3.5 w-3.5 text-teal-600" />
+                                        <span>Assigned Assessments ({collegesModalUser.assignedAssessmentsCount})</span>
+                                    </div>
+                                    <div className="divide-y divide-gray-100 border border-gray-100 rounded-xl overflow-hidden">
+                                        {(collegesModalUser.assignedAssessments || []).map((asmt, idx) => (
+                                            <div key={asmt._id || idx} className="p-3 flex items-center justify-between gap-2 bg-gray-50/50 text-xs">
+                                                <span className="font-medium text-gray-700">{asmt.name}</span>
+                                                <span className="font-mono bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-100">
+                                                    {asmt.code}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="px-6 py-3 border-t border-gray-100 bg-gray-50/50 flex justify-between items-center">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const u = collegesModalUser;
+                                    setCollegesModalUser(null);
+                                    setAssignUser(u);
+                                }}
+                                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#319795] hover:bg-teal-700 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                            >
+                                <UserCheck className="h-3.5 w-3.5" />
+                                Manage Assignments
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setCollegesModalUser(null)}
+                                className="px-4 py-2 bg-white border border-gray-200 hover:bg-gray-100 text-gray-700 rounded-lg text-sm font-medium transition-colors"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
