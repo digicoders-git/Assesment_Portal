@@ -24,8 +24,6 @@ import {
   Percent,
   PlayCircle,
   Star,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 import { toast } from "react-toastify";
 import { getPublicTalentHuntDataApi, registerTalentHuntApi } from "../API/talentHunt";
@@ -68,8 +66,23 @@ export default function TalentHuntLanding() {
 
   const [submitting, setSubmitting] = useState(false);
   const [submittedState, setSubmittedState] = useState(null);
-  const [isMuted, setIsMuted] = useState(true);
   const videoRef = useRef(null);
+
+  useEffect(() => {
+    const tryPlayWithSound = () => {
+      if (videoRef.current) {
+        videoRef.current.muted = false;
+        videoRef.current.play().catch(() => {});
+      }
+    };
+    tryPlayWithSound();
+    window.addEventListener("touchstart", tryPlayWithSound, { once: true });
+    window.addEventListener("click", tryPlayWithSound, { once: true });
+    return () => {
+      window.removeEventListener("touchstart", tryPlayWithSound);
+      window.removeEventListener("click", tryPlayWithSound);
+    };
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -570,12 +583,11 @@ export default function TalentHuntLanding() {
               <PlayCircle className="h-4 w-4" />
               <span>Watch Official Announcement</span>
             </div>
-            <div className="relative w-full max-w-[320px] rounded-2xl overflow-hidden shadow-2xl border-4 border-white bg-black">
+            <div className="w-full max-w-[320px] rounded-2xl overflow-hidden shadow-2xl border-4 border-white bg-black">
               <video
                 ref={videoRef}
                 src="/talent-hunt.mp4"
                 autoPlay
-                muted={isMuted}
                 loop
                 controls
                 playsInline
@@ -584,30 +596,6 @@ export default function TalentHuntLanding() {
               >
                 Your browser does not support the video tag.
               </video>
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !isMuted;
-                  setIsMuted(next);
-                  if (videoRef.current) {
-                    videoRef.current.muted = next;
-                    videoRef.current.play().catch(() => {});
-                  }
-                }}
-                className="absolute top-3 right-3 bg-black/70 hover:bg-black/90 text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 backdrop-blur-sm border border-white/20 cursor-pointer z-10"
-              >
-                {isMuted ? (
-                  <>
-                    <VolumeX className="h-3.5 w-3.5 text-amber-300" />
-                    <span>Tap for Sound</span>
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="h-3.5 w-3.5 text-emerald-300" />
-                    <span>Sound On</span>
-                  </>
-                )}
-              </button>
             </div>
           </div>
 
