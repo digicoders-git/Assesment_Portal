@@ -358,7 +358,7 @@ export default function TalentHuntLanding() {
 
                       {showCollegeDropdown && filteredColleges.length > 0 && (
                         <div className="absolute left-0 right-0 top-full mt-1 max-h-48 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl z-30 text-xs">
-                          {filteredColleges.slice(0, 50).map((col) => (
+                          {filteredColleges.map((col) => (
                             <button
                               type="button"
                               key={col._id}
