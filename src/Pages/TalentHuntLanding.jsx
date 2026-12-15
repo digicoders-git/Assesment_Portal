@@ -29,7 +29,7 @@ import { toast } from "react-toastify";
 import { getPublicTalentHuntDataApi, registerTalentHuntApi } from "../API/talentHunt";
 
 const FALLBACK_YEARS = ["1st Year", "2nd Year", "3rd Year", "4th Year", "Passout"];
-const EVENT_TARGET_DATE = new Date("2026-12-27T11:00:00+05:30").getTime();
+const EVENT_TARGET_DATE = new Date("2026-12-19T17:00:00+05:30").getTime();
 
 function getTimeRemaining() {
   const diff = Math.max(0, EVENT_TARGET_DATE - Date.now());
@@ -258,7 +258,7 @@ export default function TalentHuntLanding() {
               </span>
               <span className="inline-flex items-center gap-1.5 bg-emerald-500/20 border border-emerald-400/30 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-200">
                 <Calendar className="h-3.5 w-3.5" />
-                27 Dec 2026 • 11:00 AM IST
+                19 Dec 2026 • 05:00 PM IST
               </span>
             </div>
 
