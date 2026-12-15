@@ -25,6 +25,8 @@ import { ManageCertificate } from "./Admin/ManageCertificate";
 import CreateAdmin from "./Admin/CreateAdmin";
 import ManageStatuses from "./Admin/ManageStatuses";
 import AssignmentTracking from "./Admin/AssignmentTracking";
+import TalentHuntLanding from "./Pages/TalentHuntLanding";
+import TalentHuntRegistrations from "./Admin/TalentHuntRegistrations";
 
 const AppRoutes = () => {
   return (
@@ -48,6 +50,7 @@ const AppRoutes = () => {
         <Route path="security" element={<SecuritySettings />} />
         <Route path="create-admin" element={<CreateAdmin />} />
         <Route path="assignment-tracking" element={<AssignmentTracking />} />
+        <Route path="talent-hunt" element={<TalentHuntRegistrations />} />
         <Route path="statuses" element={<ManageStatuses />} />
         <Route path="topic-questions/:topicId" element={<TopicQuestions />} />
         <Route path="assessment/result/:id" element={<AssessmentResult />} />
@@ -62,6 +65,10 @@ const AppRoutes = () => {
       {/* Register Route */}
       <Route path="/register" element={<RegisterNew />} />
       <Route path="/register/:code" element={<RegisterNew />} />
+
+      {/* Talent Hunt December 2026 Landing & Registration Page */}
+      <Route path="/talent-hunt" element={<TalentHuntLanding />} />
+      <Route path="/talent-hunt-2026" element={<TalentHuntLanding />} />
 
       {/* Catch-all route for assessment codes */}
       <Route path="/:code" element={<Login />} />
