@@ -588,6 +588,7 @@ export default function TalentHuntLanding() {
                 ref={videoRef}
                 src="/talent-hunt.mp4"
                 autoPlay
+                muted
                 loop
                 controls
                 playsInline
