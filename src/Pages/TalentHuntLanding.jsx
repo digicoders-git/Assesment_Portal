@@ -167,9 +167,9 @@ export default function TalentHuntLanding() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img
-              src="/digicoders-logo-circle.png"
-              alt="DigiCoders"
-              className="h-10 w-10 rounded-full object-contain border border-teal-200 bg-white p-0.5"
+              src="/talenthunt.png"
+              alt="Talent Hunt 2026"
+              className="h-11 w-11 rounded-full object-contain border border-teal-200 bg-white p-0.5"
             />
             <div>
               <div className="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">
