@@ -204,7 +204,7 @@ export default function TalentHuntLanding() {
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
       {/* Top Announcement Strip */}
       <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-500 text-white text-center py-1.5 px-3 text-xs sm:text-sm font-bold tracking-wide">
-        🎉 DigiCoders Talent Hunt December 2026 — Win Up to 100% Scholarship & Free Internship! 100% Free Registration
+        🎉 DigiCoders Talent Hunt December 2026 — Win Up to 90% Scholarship & Free Internship! 100% Free Registration
       </div>
 
       {/* Top Navbar */}
@@ -271,7 +271,7 @@ export default function TalentHuntLanding() {
 
             <p className="text-teal-50/90 text-sm sm:text-base lg:text-lg leading-relaxed max-w-2xl">
               Show your talent in <strong className="text-white">DigiCoders Talent Hunt Test</strong>{" "}
-              and win <strong className="text-amber-300">Up to 100% Scholarship</strong>,{" "}
+              and win <strong className="text-amber-300">Up to 90% Scholarship</strong>,{" "}
               <strong className="text-emerald-300">Free Internship</strong>, Heavy Fee Discounts,
               Cash Prizes & Official Merit Certificates!
             </p>
@@ -309,7 +309,7 @@ export default function TalentHuntLanding() {
               <div className="bg-white/10 backdrop-blur-sm border border-amber-300/30 rounded-xl p-3.5 flex items-start gap-3">
                 <Percent className="h-5 w-5 text-amber-300 shrink-0 mt-0.5" />
                 <div>
-                  <div className="font-bold text-sm text-amber-200">Up to 100% Scholarship</div>
+                  <div className="font-bold text-sm text-amber-200">Up to 90% Scholarship</div>
                   <div className="text-xs text-teal-100/80">On Internship & Training</div>
                 </div>
               </div>
@@ -622,11 +622,11 @@ export default function TalentHuntLanding() {
                     <Star className="h-5 w-5" />
                   </div>
                   <h3 className="font-extrabold text-slate-900 text-base">
-                    Up to 100% Scholarship
+                    Up to 90% Scholarship
                   </h3>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600">
-                  Top rankers receive 100% fee waiver on DigiCoders Summer Training & Internship
+                  Top rankers receive up to 90% fee waiver on DigiCoders Summer Training & Internship
                   programs.
                 </p>
               </div>
