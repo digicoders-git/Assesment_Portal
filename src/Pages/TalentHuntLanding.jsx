@@ -29,7 +29,9 @@ export default function TalentHuntLanding() {
   const [colleges, setColleges] = useState([]);
   const [courses, setCourses] = useState([]);
   const [years, setYears] = useState(FALLBACK_YEARS);
-  const [whatsappLink, setWhatsappLink] = useState("https://chat.whatsapp.com/");
+  const [whatsappLink, setWhatsappLink] = useState(
+    "https://chat.whatsapp.com/LazL5xP0N1t4NtzhzkBgA6?s=cl&p=a&iam=2"
+  );
   const [loadingData, setLoadingData] = useState(true);
 
   const [form, setForm] = useState({
@@ -138,7 +140,7 @@ export default function TalentHuntLanding() {
         );
 
         // Redirect directly to WhatsApp Group
-        if (targetGroupLink && targetGroupLink !== "https://chat.whatsapp.com/") {
+        if (targetGroupLink) {
           setTimeout(() => {
             window.location.href = targetGroupLink;
           }, 700);
