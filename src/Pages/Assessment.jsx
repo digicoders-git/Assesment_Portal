@@ -452,10 +452,17 @@ export default function Assessment() {
         const attemptedCount = Object.keys(selectedAnswers).length;
         const totalQuestions = questions.length;
 
+        const aiWarningHtml = `
+            <div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;text-align:left;font-size:12px;color:#7c2d12;line-height:1.45;">
+                <strong style="color:#b91c1c;">⚠️ AI & Proctoring Notice:</strong><br/>
+                This platform has AI detection & anti-cheating monitoring enabled. If any AI usage or unfair activity is detected, your test result will <strong>not be considered valid</strong>.
+            </div>
+        `;
+
         if (attemptedCount < totalQuestions) {
             Swal.fire({
                 title: 'Are you sure?',
-                text: `You have attempted only ${attemptedCount} out of ${totalQuestions} questions!`,
+                html: `<p>You have attempted only <strong>${attemptedCount}</strong> out of <strong>${totalQuestions}</strong> questions!</p>${aiWarningHtml}`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#0D9488',
@@ -477,7 +484,7 @@ export default function Assessment() {
         } else {
             Swal.fire({
                 title: 'Submit Assessment?',
-                text: "You are about to submit your answers.",
+                html: `<p>You are about to submit your answers.</p>${aiWarningHtml}`,
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonColor: '#0D9488',

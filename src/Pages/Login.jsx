@@ -1050,6 +1050,21 @@ export default function DigiCodersPortal() {
                                 />
                             </div>
 
+                            {/* AI Detection & Anti-Cheating Warning */}
+                            <div className="mt-5 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 via-orange-50 to-rose-50 p-3.5 shadow-xs">
+                                <div className="flex items-start gap-2.5">
+                                    <span className="text-base leading-none mt-0.5">⚠️</span>
+                                    <div className="text-xs text-amber-950 leading-relaxed">
+                                        <p className="font-bold text-rose-700 uppercase tracking-wide text-[11px] mb-0.5">
+                                            AI & Malpractice Detection Enabled
+                                        </p>
+                                        <p>
+                                            This platform uses advanced AI detection and anti-cheating monitoring. If any AI tool, tab switching, or unfair means is detected, your test result will be <strong>disqualified and not considered valid</strong>.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
                             {/* Submit Button */}
                             <button
                                 onClick={handleSubmit}
